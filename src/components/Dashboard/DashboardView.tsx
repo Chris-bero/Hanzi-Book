@@ -5,6 +5,7 @@ import {
   Download,
   FileSpreadsheet,
   FolderOpen,
+  Grid3X3,
   Languages,
   SlidersHorizontal,
   Trash2,
@@ -70,14 +71,25 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setShowCreator((v) => !v)}
-          className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold bg-burgundy text-white hover:bg-burgundy-dark transition-colors cursor-pointer whitespace-nowrap shrink-0"
-        >
-          <BookPlus className="w-4 h-4" />
-          Create New Workbook
-        </button>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => onNavigate('blank')}
+            className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold border border-hairline-strong bg-white text-ink hover:bg-ivory-deep transition-colors cursor-pointer whitespace-nowrap shrink-0"
+          >
+            <Grid3X3 className="w-4 h-4 text-burgundy" />
+            Blank Grid Sheet
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setShowCreator((v) => !v)}
+            className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold bg-burgundy text-white hover:bg-burgundy-dark transition-colors cursor-pointer whitespace-nowrap shrink-0"
+          >
+            <BookPlus className="w-4 h-4" />
+            Create New Workbook
+          </button>
+        </div>
       </div>
 
       {/* Inline Workbook Creator */}

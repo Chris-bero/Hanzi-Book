@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { BlankSheetView } from './components/BlankSheet/BlankSheetView';
 import { CharacterManagerView } from './components/Characters/CharacterManagerView';
 import { DashboardView } from './components/Dashboard/DashboardView';
 import { ExportHistoryView } from './components/History/ExportHistoryView';
@@ -11,6 +12,8 @@ import { ensureDictionaryHydrated } from './services/dictionaryService';
 import { createWorkbookEntryFromItem } from './services/excelImportService';
 import { repository } from './storage/db';
 import {
+  BlankSheetConfig,
+  DEFAULT_BLANK_SHEET_CONFIG,
   DEFAULT_WORKBOOK_SETTINGS,
   ExportRecord,
   NavigationTab,
@@ -29,6 +32,9 @@ export default function App() {
   const [selectedEntryIds, setSelectedEntryIds] = useState<Set<string>>(new Set());
   const [cachedStrokeCount, setCachedStrokeCount] = useState(0);
   const [exportsHistory, setExportsHistory] = useState<ExportRecord[]>([]);
+  const [blankSheetConfig, setBlankSheetConfig] = useState<BlankSheetConfig>(
+    DEFAULT_BLANK_SHEET_CONFIG
+  );
   const [dictReady, setDictReady] = useState(false);
   const [initializing, setInitializing] = useState(true);
 
@@ -37,13 +43,23 @@ export default function App() {
 
     const bootstrap = async () => {
       try {
-        const [books, strokeCount, exports] = await Promise.all([
+        const [books, strokeCount, exports, savedBlankRaw] = await Promise.all([
           repository.listWorkbooks(),
           repository.countCachedStrokeChars(),
           repository.listExports(),
+          repository.getMeta('blankSheetConfig'),
         ]);
 
         if (!mounted) return;
+
+        if (savedBlankRaw) {
+          try {
+            const parsed = JSON.parse(savedBlankRaw) as Partial<BlankSheetConfig>;
+            setBlankSheetConfig({ ...DEFAULT_BLANK_SHEET_CONFIG, ...parsed });
+          } catch {
+            // Keep default blank config on parse failure
+          }
+        }
 
         if (books.length > 0) {
           const normalizedBooks = books.map((book) => {
@@ -241,6 +257,11 @@ export default function App() {
     setExportsHistory((prev) => prev.filter((r) => r.id !== id));
   };
 
+  const handleUpdateBlankConfig = (next: BlankSheetConfig) => {
+    setBlankSheetConfig(next);
+    void repository.setMeta('blankSheetConfig', JSON.stringify(next));
+  };
+
   return (
     <div className="min-h-screen flex flex-col lg:flex-row bg-ivory text-ink">
       <Sidebar
@@ -275,6 +296,15 @@ export default function App() {
                 onSelectWorkbook={handleSelectWorkbook}
                 onDeleteWorkbook={handleDeleteWorkbook}
                 onNavigate={setActiveTab}
+              />
+            )}
+
+            {activeTab === 'blank' && (
+              <BlankSheetView
+                config={blankSheetConfig}
+                activeWorkbookSettings={activeWorkbook?.settings ?? null}
+                onUpdateConfig={handleUpdateBlankConfig}
+                onExportComplete={handleExportComplete}
               />
             )}
 

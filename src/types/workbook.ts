@@ -1,6 +1,7 @@
 export type NavigationTab =
   | 'dashboard'
   | 'characters'
+  | 'blank'
   | 'preview'
   | 'settings'
   | 'import'
@@ -67,11 +68,53 @@ export interface WorkbookEntry {
 
 export type PageSize = 'A4' | 'A3';
 export type PageOrientation = 'landscape' | 'portrait';
-export type GridStyle = 'mi' | 'tian' | 'cross';
+export type GridStyle = 'mi' | 'tian' | 'cross' | 'square' | 'dashed';
+export type BlankGridStyle = 'mi' | 'tian' | 'square' | 'dashed';
+export type BlankLayoutMode = 'continuous' | 'spaced';
 export type HanziFontOption = 'kaiti' | 'serif' | 'sans';
 export type BoxFillMode = 'maximize' | 'fixed10';
 export type BoxDensity = 'compact' | 'standard' | 'large';
 export type GridBorderThickness = 'thin' | 'standard' | 'bold';
+
+export interface BlankSheetConfig {
+  layoutMode: BlankLayoutMode;
+  gridStyle: BlankGridStyle;
+  boxesPerRow: number;
+  pageCount: number;
+  pageSize: PageSize;
+  orientation: PageOrientation;
+  pageMarginMm: number;
+  bwPrintMode: boolean;
+  gridBgColor: string;
+  accentColor: string;
+  gridBorderDarknessPct: number;
+  gridBorderThickness: GridBorderThickness;
+  gridCrosshairContrastPct: number;
+  customHeaderTitle: string;
+  showStudentInfoBar: boolean;
+  customFooterText: string;
+  showRowNoteLine: boolean;
+}
+
+export const DEFAULT_BLANK_SHEET_CONFIG: BlankSheetConfig = {
+  layoutMode: 'continuous',
+  gridStyle: 'mi',
+  boxesPerRow: 14,
+  pageCount: 1,
+  pageSize: 'A4',
+  orientation: 'portrait',
+  pageMarginMm: 10,
+  bwPrintMode: true,
+  gridBgColor: '#F5EFE4',
+  accentColor: '#6B1D2F',
+  gridBorderDarknessPct: 100,
+  gridBorderThickness: 'standard',
+  gridCrosshairContrastPct: 35,
+  customHeaderTitle: 'Chinese Character Blank Practice Sheet',
+  showStudentInfoBar: true,
+  customFooterText: '',
+  showRowNoteLine: true,
+};
 
 export interface WorkbookSettings {
   layoutVersion?: number;

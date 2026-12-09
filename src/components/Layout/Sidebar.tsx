@@ -3,6 +3,7 @@ import {
   BookOpen,
   Eye,
   FileSpreadsheet,
+  Grid3X3,
   History,
   Languages,
   LayoutDashboard,
@@ -24,6 +25,7 @@ const NAV_ITEMS: Array<{
   icon: React.ComponentType<{ className?: string }>;
 }> = [
   { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
+  { id: 'blank', label: 'Blank Grid Sheet', icon: Grid3X3 },
   { id: 'characters', label: 'Characters', icon: Languages },
   { id: 'preview', label: 'Page Preview', icon: Eye },
   { id: 'settings', label: 'Workbook Settings', icon: SlidersHorizontal },
